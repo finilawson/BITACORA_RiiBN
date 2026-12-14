@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RiiBN · Bitácora</title>
+<style>
+@font-face{font-family:Archivo;src:url(archivo-latin-wdth-normal.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Plex;src:url(ibm-plex-mono-latin-400-normal.woff2) format('woff2')}
+:root{--cr:#EDECE8;--am:#FCF08D;--ar:1.5906}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#0b0b0b;color:var(--cr);font-family:Archivo,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;padding:18px 28px;z-index:20;pointer-events:none}
+header>*{pointer-events:auto}
+.marca{display:flex;align-items:center;gap:14px;color:var(--cr);text-decoration:none}
+.marca img{height:38px;width:auto;filter:invert(1)}
+.marca b{display:block;font:800 18px/1 Archivo;letter-spacing:-.01em}
+.marca small{display:block;margin-top:5px;font:400 10px/1.3 Plex,monospace;letter-spacing:.12em;text-transform:uppercase;color:#9c9a94;max-width:34ch}
+.der{text-align:right;font:400 10px/1.6 Plex,monospace;letter-spacing:.12em;text-transform:uppercase;color:#9c9a94}
+.der a{color:var(--cr);text-decoration:none;border-bottom:1px solid rgba(237,236,232,.4)}
+.der a:hover{border-color:var(--am);color:var(--am)}
+#cap{position:fixed;left:50%;top:78px;transform:translateX(-50%);font:400 11px Plex,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--am);z-index:20;white-space:nowrap}
+.escena{position:absolute;inset:96px 0 76px;display:grid;place-items:center}
+.mesa{position:relative;width:min(calc(100vw - 32px),calc((100svh - 172px)*var(--ar)));aspect-ratio:3563/2240;perspective:2600px;cursor:pointer;transition:transform .9s cubic-bezier(.3,.1,.2,1)}
+.mesa img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.capa{position:absolute;inset:0}
+.giro{position:absolute;top:0;bottom:0;transform-style:preserve-3d;transition:transform var(--t,.95s) cubic-bezier(.35,.05,.2,1)}
+.giro .cara{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.giro .cara img{position:absolute;left:0;top:0;width:var(--fw);max-width:none}
+.giro .dorso{transform:rotateY(180deg)}
+.giro .sombra{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity calc(var(--t,.95s)/2) ease-in-out}
+.giro.mov .sombra{opacity:1}
+.fundido{transition:opacity .55s ease}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;display:flex;align-items:center;gap:10px;z-index:20;font:400 11px Plex,monospace;letter-spacing:.12em;text-transform:uppercase}
+nav button,nav select{background:transparent;color:var(--cr);border:1px solid rgba(237,236,232,.35);height:34px;padding:0 14px;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+nav button:hover,nav select:hover{border-color:var(--cr)}
+nav select option{color:#111}
+#cuenta{min-width:120px;text-align:center;color:#bdbab3;white-space:nowrap}
+footer{position:fixed;left:28px;right:28px;bottom:26px;display:flex;justify-content:space-between;font:400 10px Plex,monospace;letter-spacing:.12em;text-transform:uppercase;color:#7d7b76;z-index:10;pointer-events:none}
+.barra{position:fixed;left:0;right:0;bottom:0;height:3px;background:#222;z-index:20}
+.barra i{display:block;height:100%;width:0;background:var(--am);transition:width .9s cubic-bezier(.3,.1,.2,1)}
+.carga{position:fixed;inset:0;display:grid;place-items:center;background:#0b0b0b;z-index:30;font:400 11px Plex,monospace;letter-spacing:.14em;text-transform:uppercase;color:#9c9a94;transition:opacity .6s}
+.carga.fuera{opacity:0;pointer-events:none}
+@media (max-width:1000px){footer{display:none}}
+@media (max-width:700px){.marca small,.ayuda{display:none}.der{font-size:9px}#cap{top:70px}.escena{inset:88px 0 70px}nav{gap:6px}nav button,nav select{padding:0 10px}}
+@media (prefers-reduced-motion:reduce){.giro,.mesa,.fundido{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="marca" href="https://finilawson.github.io/RiiBN/" aria-label="RiiBN, ir a la landing"><img src="marca.svg" alt=""><span><b>Bitácora RiiBN</b><small>Red Interdisciplinaria de Investigaciones en la Biblioteca Nacional</small></span></a>
+  <div class="der">Bradley · Lawson · Botet<br>Lab VIII · UTDT · 2026<br><a href="https://finilawson.github.io/RiiBN/">Ver la landing →</a><br><span class="ayuda">Tocá o deslizá para pasar las hojas</span></div>
+</header>
+<div class="escena"><div class="mesa" id="mesa" role="img" aria-live="polite"></div></div>
+<nav>
+  <button id="tapa">Tapa</button>
+  <button id="ant" aria-label="Anterior">‹</button>
+  <span id="cuenta"></span>
+  <button id="sig" aria-label="Siguiente">›</button>
+  <select id="indice" aria-label="Índice"><option value="">Índice</option></select>
+</nav>
+<div class="barra"><i id="prog"></i></div>
+<div class="carga" id="carga">Abriendo la carpeta…</div>
+<script src="aperturas.js"></script>
+<script>
+/* Cada cuadro es una foto de la carpeta abierta, armada en Figma (page BITACORA DIGITAL).
+   Entre cuadros: 'hoja' = se da vuelta una hoja sobre las argollas; 'tapa' = se abre la tapa;
+   'fundido' = cambia algo en la misma apertura (solapa, desplegable). */
+const A = window.APERTURAS, N = A.length;
+const FW = 3563, FH = 2240;
+// zona que gira: eje (lomo o bisagra), borde exterior y alto de la hoja o de la tapa (en px del cuadro de Figma)
+const HOJA = { eje: 2046, borde: 3332, arriba: 212, abajo: 1986 };
+const TAPA = { eje: 1866, borde: 3366, arriba: 186, abajo: 2024 };
+const LIBRITO = { eje: 2046, borde: 2958, arriba: 196, abajo: 1464 };   // el librito naranja del cap. 11
+const LOMO = HOJA.eje / FW;
+const ARG = 134;  // ancho de las argollas a cada lado del lomo: esa franja no gira, las argollas quedan quietas
+const mesa = document.getElementById('mesa');
+let i = 0, ocupado = false;
+const src = k => 'f/' + A[k].f;
+const desplazo = k => A[k].x || 0;   // la carpeta cerrada se centra en pantalla
+function fijar(k) {
+  mesa.innerHTML = `<img src="${src(k)}" alt="${A[k].alt || A[k].n}">`;
+  mesa.style.transform = `translateX(${desplazo(k)}%)`;
+  i = k; ui();
+  [k + 1, k + 2, k - 1].forEach(j => { if (j >= 0 && j < N) new Image().src = src(j); });
+}
+function tipo(de, a) { const t = a > de ? A[a].t : A[de].t; return t || 'hoja'; }
+function ir(k, rapido) {
+  if (ocupado || k < 0 || k >= N || k === i) return;
+  if (Math.abs(k - i) > 1 || rapido) { fijar(k); return; }
+  const adelante = k > i, t = tipo(i, k);
+  if (t === 'fundido') return fundir(k);
+  girar(k, adelante, t === 'tapa' ? TAPA : t === 'librito' ? LIBRITO : HOJA);
+}
+function fundir(k) {
+  ocupado = true;
+  const nuevo = new Image(); nuevo.src = src(k); nuevo.className = 'fundido'; nuevo.style.opacity = 0; nuevo.alt = A[k].n;
+  const listo = () => { mesa.appendChild(nuevo); requestAnimationFrame(() => requestAnimationFrame(() => nuevo.style.opacity = 1)); mesa.style.transform = `translateX(${desplazo(k)}%)`; setTimeout(() => { ocupado = false; fijar(k); }, 600); };
+  nuevo.decode ? nuevo.decode().then(listo, listo) : (nuevo.onload = listo);
+}
+function girar(k, adelante, z) {
+  ocupado = true;
+  const W = mesa.clientWidth, H = mesa.clientHeight, sx = W / FW, sy = H / FH;
+  const viejo = src(i), nuevo = src(k);
+  const pre = new Image(); pre.src = nuevo;
+  const go = () => {
+    const w = (z.borde - z.eje) * sx, ej = z.eje * sx, top = z.arriba * sy, alto = (z.abajo - z.arriba) * sy;
+    const izq = adelante ? ej : ej - w;              // dónde está la hoja antes de girar
+    const izqDorso = adelante ? ej - w : ej;         // dónde queda después
+    const quieta = adelante ? `clip-path:inset(0 ${W - ej}px 0 0)` : `clip-path:inset(0 0 0 ${ej}px)`;
+    mesa.style.setProperty('--fw', W + 'px');
+    const g0 = z === TAPA ? 0 : ARG * sx;
+    const cara = (img, x, cls, sombra, clip) => `<div class="cara ${cls}" style="clip-path:${clip}"><img src="${img}" alt="" style="margin-left:${-x}px;margin-top:${-top}px;height:${H}px"><div class="sombra" style="background:${sombra}"></div></div>`;
+    mesa.innerHTML = `<img src="${nuevo}" alt="${A[k].n}"><img src="${viejo}" alt="" style="${quieta}">` +
+      `<div class="giro" style="left:${izq}px;width:${w}px;top:${top}px;height:${alto}px;bottom:auto;transform-origin:${adelante ? '0' : '100%'} 50%">` +
+      cara(viejo, izq, 'frente', `linear-gradient(${adelante ? 90 : 270}deg,rgba(0,0,0,.3),rgba(0,0,0,0) 65%)`, adelante ? `inset(0 0 0 ${g0}px)` : `inset(0 ${g0}px 0 0)`) +
+      cara(nuevo, izqDorso, 'dorso', `linear-gradient(${adelante ? 270 : 90}deg,rgba(0,0,0,.28),rgba(0,0,0,0) 60%)`, adelante ? `inset(0 ${g0}px 0 0)` : `inset(0 0 0 ${g0}px)`) + `</div>` +
+''
+    const g = mesa.querySelector('.giro');
+    mesa.style.transform = `translateX(${desplazo(k)}%)`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { g.classList.add('mov'); g.style.transform = `rotateY(${adelante ? -180 : 180}deg)`; }));
+    setTimeout(() => { ocupado = false; fijar(k); }, 1000);
+  };
+  pre.decode ? pre.decode().then(go, go) : (pre.onload = go);
+}
+function ui() {
+  document.getElementById('cuenta').textContent = i === 0 ? 'Tapa' : i === N - 1 ? 'Contratapa' : `${i} / ${N - 2}`;
+  document.getElementById('mesa').setAttribute('aria-label', A[i].n);
+  document.getElementById('prog').style.width = (i / (N - 1) * 100) + '%';
+}
+const sig = () => ir(i + 1), ant = () => ir(i - 1);
+document.getElementById('sig').onclick = sig;
+document.getElementById('ant').onclick = ant;
+document.getElementById('tapa').onclick = () => ir(0, true);
+const sel = document.getElementById('indice');
+A.forEach((a, j) => { if (a.cap) sel.insertAdjacentHTML('beforeend', `<option value="${j}">${a.cap}</option>`); });
+sel.onchange = () => { if (sel.value !== '') ir(+sel.value, true); sel.value = ''; };
+mesa.addEventListener('click', e => { if (mesa.dataset.swipe) return; const r = mesa.getBoundingClientRect(); (e.clientX - r.left > r.width * LOMO ? sig : ant)(); });
+let x0 = null;
+mesa.addEventListener('pointerdown', e => { x0 = e.clientX; });
+mesa.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { dx < 0 ? sig() : ant(); mesa.dataset.swipe = 1; setTimeout(() => delete mesa.dataset.swipe, 60); } });
+addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') sig(); if (e.key === 'ArrowLeft') ant(); if (e.key === 'Home') ir(0, true); });
+addEventListener('resize', () => fijar(i));
+const p0 = new Image(); p0.src = src(0); const ya = () => { fijar(0); document.getElementById('carga').classList.add('fuera'); };
+p0.decode ? p0.decode().then(ya, ya) : (p0.onload = ya);
+</script>
+</body>
+</html>
